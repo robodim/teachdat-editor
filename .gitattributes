@@ -1,0 +1,2 @@
+# 测试样本必须按原始字节保存：CSV 行尾为 CRLF，禁止 git 自动行尾转换
+packages/parser/test/fixtures/** -text
