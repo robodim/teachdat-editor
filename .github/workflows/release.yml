@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: 'apps/desktop/src-tauri -> target'
+      - run: pnpm install --frozen-lockfile
+
+      # 构建 Tauri 桌面版（NSIS），创建 draft Release 并上传安装包
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tauriScript: pnpm exec tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: 'TeachDat Editor v__VERSION__'
+          releaseDraft: true
+          prerelease: false
+
+      # 网页版构建产物一并附到 Release（自托管站点可直接取用）
+      - run: pnpm build
+      - run: Compress-Archive -Path apps/web/dist/* -DestinationPath teachdat-web-${{ github.ref_name }}.zip
+      - run: gh release upload "${{ github.ref_name }}" teachdat-web-${{ github.ref_name }}.zip --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 全部产物就绪后一次性公开 Release
+      - run: gh release edit "${{ github.ref_name }}" --draft=false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

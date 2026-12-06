@@ -1,0 +1,23 @@
+{
+  "name": "teachdat-editor",
+  "version": "0.1.0",
+  "private": true,
+  "author": "ovmap",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @teachdat/web dev",
+    "build": "pnpm --filter @teachdat/web build",
+    "verify": "pnpm --filter @teachdat/parser verify",
+    "dev:desktop": "pnpm --filter @teachdat/desktop dev",
+    "desktop": "pnpm --filter @teachdat/desktop app:dev",
+    "build:desktop": "pnpm --filter @teachdat/desktop app:build"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vue-tsc": "^2.2.0"
+  }
+}
